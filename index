@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Révisions"/>
+<meta name="theme-color" content="#060B14"/>
+<title>Espace Révisions — BAC 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;background:#060B14;color:#94A3B8;font-family:'DM Sans',system-ui,sans-serif;overscroll-behavior:none}
+  ::-webkit-scrollbar{width:3px;height:3px}
+  ::-webkit-scrollbar-track{background:#0D1520}
+  ::-webkit-scrollbar-thumb{background:#1E293B;border-radius:2px}
+  a{color:inherit;text-decoration:none}
+  button{font-family:'DM Sans',system-ui,sans-serif;cursor:pointer}
+  input,select{font-family:'DM Sans',system-ui,sans-serif}
+  input:focus,select:focus{outline:none}
+
+  /* Layout */
+  #topbar{
+    background:#08101C;border-bottom:1px solid #1E293B;
+    padding:14px clamp(16px,4vw,32px);
+    display:flex;justify-content:space-between;align-items:center;
+    position:sticky;top:0;z-index:100;
+    padding-top:max(14px,env(safe-area-inset-top));
+  }
+  #nav{
+    background:#08101C;border-bottom:1px solid #1E293B;
+    display:flex;overflow-x:auto;gap:0;
+    padding:0 clamp(16px,4vw,32px);
+    scrollbar-width:none;
+    position:sticky;top:54px;z-index:99;
+  }
+  #nav::-webkit-scrollbar{display:none}
+  .tab-btn{
+    padding:12px 14px;border:none;background:transparent;
+    color:#475569;font-size:clamp(11px,1.5vw,13px);font-weight:400;
+    cursor:pointer;white-space:nowrap;
+    border-bottom:2px solid transparent;transition:color .15s,border-color .15s;
+  }
+  .tab-btn.active{color:#4F8EF7;font-weight:600;border-bottom-color:#4F8EF7}
+  .tab-btn:hover{color:#CBD5E1}
+  #content{padding:clamp(16px,3vw,28px) clamp(16px,4vw,32px) 80px;max-width:1100px;margin:0 auto}
+
+  /* Cards */
+  .card{background:#0D1520;border:1px solid #1E293B;border-radius:10px;padding:16px 18px}
+  .section-label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px}
+
+  /* Stats grid */
+  #stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+  .stat-card{background:#0D1520;border:1px solid #1E293B;border-radius:10px;padding:14px 16px}
+  .stat-label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+  .stat-value{font-size:clamp(20px,3vw,26px);font-family:'DM Mono',monospace;font-weight:600}
+  .prog-bar-wrap{height:3px;background:#1E293B;border-radius:2px;overflow:hidden;margin-top:8px}
+  .prog-bar{height:100%;border-radius:2px;transition:width .4s}
+
+  /* Two-col */
+  .two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:18px}
+
+  /* Exam card */
+  .exam-card{border-radius:10px;padding:16px 18px;margin-bottom:10px}
+  .exam-inner{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+  .cd-box{display:flex;gap:6px;align-items:center;background:#060B14;border-radius:8px;padding:10px 14px;flex-shrink:0}
+  .cd-unit{text-align:center}
+  .cd-num{font-size:clamp(16px,3vw,24px);font-family:'DM Mono',monospace;font-weight:600;color:#F1F5F9;line-height:1}
+  .cd-lbl{font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:.1em;margin-top:3px}
+  .cd-sep{color:#1E293B;font-size:20px;font-weight:300;margin-top:-6px;user-select:none}
+
+  /* Timetable */
+  .day-btn{
+    padding:8px 14px;border-radius:7px;border:1px solid #1E293B;
+    background:#0D1520;color:#475569;
+    font-size:clamp(11px,1.5vw,13px);font-weight:400;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .day-btn.active{background:#1A2744;color:#93C5FD;border-color:#4F8EF7;font-weight:600}
+  .day-btn:hover{background:#1E293B}
+  #day-btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+  .tt-card{border-radius:8px;padding:12px 16px;margin-bottom:8px}
+
+  /* Tasks */
+  .task-row{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:7px;cursor:pointer;transition:background .1s;margin-bottom:4px}
+  .task-row:hover{background:#0D1520}
+  .checkbox{width:16px;height:16px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+
+  /* Sessions */
+  .session-row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:9px;cursor:pointer;transition:background .1s;margin-bottom:6px;border:1px solid #1E293B}
+  .session-row:hover{background:#0D1520}
+  .session-check{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+
+  /* Add task */
+  #add-form{background:#0D1520;border:1px solid #1E293B;border-radius:10px;padding:14px 16px;margin-bottom:22px;display:flex;gap:10px;flex-wrap:wrap}
+  #add-form select,#add-form input{background:#060B14;border:1px solid #1E293B;color:#E2E8F0;border-radius:7px;padding:9px 12px;font-size:13px}
+  #add-form input{flex:1;min-width:150px}
+  #add-form button{background:#1D4ED8;border:none;color:#fff;border-radius:7px;padding:9px 20px;font-size:13px;font-weight:600;transition:background .15s}
+  #add-form button:hover{background:#1749B1}
+
+  /* Panel hidden/shown */
+  .panel{display:none}
+  .panel.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div>
+    <div style="font-size:10px;color:#4F8EF7;letter-spacing:.15em;text-transform:uppercase;font-weight:600;margin-bottom:3px">BAC GÉNÉRAL 2026</div>
+    <div style="font-size:clamp(16px,2.5vw,22px);font-family:'Fraunces',serif;font-weight:700;color:#F1F5F9;line-height:1">Espace Révisions</div>
+  </div>
+  <div style="text-align:right">
+    <div id="clock" style="font-size:clamp(14px,2vw,20px);font-family:'DM Mono',monospace;font-weight:600;color:#F1F5F9"></div>
+    <div id="datestr" style="font-size:11px;color:#334155;margin-top:2px"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <button class="tab-btn active" data-tab="overview">Accueil</button>
+  <button class="tab-btn" data-tab="timetable">Emploi du temps</button>
+  <button class="tab-btn" data-tab="tasks">Tâches</button>
+  <button class="tab-btn" data-tab="sessions">Séances</button>
+  <button class="tab-btn" data-tab="exams">Épreuves</button>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- ── OVERVIEW ── -->
+  <div class="panel active" id="panel-overview">
+    <div id="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Tâches totales</div>
+        <div class="stat-value" id="s-tasks" style="color:#4F8EF7">0/0</div>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="pb-tasks" style="background:#4F8EF7;width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Séances</div>
+        <div class="stat-value" id="s-sessions" style="color:#34C98A">0/0</div>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="pb-sessions" style="background:#34C98A;width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Maths</div>
+        <div class="stat-value" id="s-math" style="color:#4F8EF7">0/0</div>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="pb-math" style="background:#4F8EF7;width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Français</div>
+        <div class="stat-value" id="s-fr" style="color:#34C98A">0/0</div>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="pb-fr" style="background:#34C98A;width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="section-label" id="today-label">Aujourd'hui</div>
+        <div id="today-schedule"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Priorités immédiates</div>
+        <div id="urgent-tasks"></div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:18px;border-color:#1A2744">
+      <div style="font-size:20px;flex-shrink:0">📋</div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:#93C5FD;margin-bottom:2px">Aménagements — Tiers temps</div>
+        <div style="font-size:12px;color:#475569">Temps supplémentaire sur toutes les épreuves écrites · Oral : 12 textes au lieu de 16</div>
+      </div>
+    </div>
+
+    <div class="section-label">Prochaine épreuve</div>
+    <div id="next-exam"></div>
+  </div>
+
+  <!-- ── TIMETABLE ── -->
+  <div class="panel" id="panel-timetable">
+    <div id="day-btns"></div>
+    <div class="section-label" id="tt-day-label"></div>
+    <div id="tt-content"></div>
+  </div>
+
+  <!-- ── TASKS ── -->
+  <div class="panel" id="panel-tasks">
+    <div id="add-form">
+      <select id="task-subj"><option>Mathématiques</option><option>Français</option></select>
+      <input id="task-input" type="text" placeholder="Ajouter une tâche..."/>
+      <button onclick="addTask()">Ajouter</button>
+    </div>
+    <div id="tasks-list"></div>
+  </div>
+
+  <!-- ── SESSIONS ── -->
+  <div class="panel" id="panel-sessions">
+    <div class="card" style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-bottom:20px">
+      <div>
+        <div class="stat-label">Progression</div>
+        <div id="sess-count" style="font-size:clamp(24px,4vw,34px);font-family:'DM Mono',monospace;font-weight:600;color:#F1F5F9"></div>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <div class="prog-bar-wrap" style="height:6px"><div class="prog-bar" id="pb-sessions-big" style="background:linear-gradient(90deg,#4F8EF7,#34C98A);width:0%"></div></div>
+        <div id="sess-pct" style="font-size:11px;color:#334155;margin-top:6px"></div>
+      </div>
+    </div>
+    <div id="sessions-list"></div>
+  </div>
+
+  <!-- ── EXAMS ── -->
+  <div class="panel" id="panel-exams">
+    <div class="section-label">Épreuves du Baccalauréat Général</div>
+    <div id="exams-list"></div>
+    <div class="card" style="margin-top:8px;border-color:#1A2744">
+      <div style="font-size:12px;font-weight:600;color:#93C5FD;margin-bottom:8px">📋 Rappel aménagements</div>
+      <div style="font-size:13px;color:#475569;line-height:1.8">
+        · Tiers temps accordé sur toutes les épreuves écrites<br>
+        · Oral Français : 12 textes à préparer (au lieu de 16)<br>
+        · Arriver 30 minutes avant le début de chaque épreuve<br>
+        · Pièce d'identité obligatoire
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const EXAMS = [
+  { id:1, subject:"Mathématiques", type:"Écrit", date:new Date("2026-06-11T08:00:00"), duration:"4h00 → tiers temps 5h20", location:"LG PR Saint Victor", accent:"#4F8EF7" },
+  { id:2, subject:"Français", type:"Écrit", date:new Date("2026-06-12T08:00:00"), duration:"2h00 → tiers temps 2h40", location:"LG PR Saint Victor", accent:"#34C98A" },
+  { id:3, subject:"Français", type:"Oral", date:new Date("2026-06-23T08:00:00"), duration:"0h50 → tiers temps ~1h07", location:"LG Emile Loubet — Salle 34", accent:"#E8A03A", note:"12 textes à maîtriser (au lieu de 16)" },
+];
+
+const TIMETABLE = {
+  Lundi:[
+    {time:"08:00–09:50",subject:"Français",room:"C105",teacher:"Darnaud S.",cat:"fr"},
+    {time:"10:05–11:55",subject:"Physique-Chimie",room:"C104",teacher:"Ramirez N.",cat:"sci"},
+    {time:"13:00–13:55",subject:"Histoire-Géographie",room:"—",teacher:"",cat:"hist"},
+    {time:"13:55–16:00",subject:"Mathématiques",room:"C104",teacher:"Bertrand M.",cat:"math"},
+  ],
+  Mardi:[
+    {time:"08:00–08:55",subject:"Anglais LV1",room:"C201",teacher:"",cat:"lang"},
+    {time:"08:55–09:50",subject:"Espagnol LV2",room:"—",teacher:"",cat:"lang"},
+    {time:"10:05–11:00",subject:"Espagnol LV2",room:"—",teacher:"",cat:"lang"},
+    {time:"13:00–13:55",subject:"Rendu des livres",room:"C105",teacher:"",cat:"other"},
+    {time:"13:55–16:00",subject:"Éd. Physique & Sport",room:"—",teacher:"Alba D.",cat:"sport"},
+  ],
+  Mercredi:[
+    {time:"08:00–08:55",subject:"Fonction scientifique",room:"C105",teacher:"",cat:"cancelled",cancelled:true},
+    {time:"08:55–09:50",subject:"Histoire-Géographie",room:"—",teacher:"",cat:"hist"},
+    {time:"10:05–11:00",subject:"Fonction scientifique",room:"Darwin",teacher:"",cat:"cancelled",cancelled:true},
+    {time:"11:00–11:55",subject:"Français",room:"—",teacher:"",cat:"fr"},
+    {time:"GYM",subject:"Salle de sport",room:"",teacher:"",cat:"gym"},
+  ],
+  Jeudi:[
+    {time:"08:55–09:50",subject:"Ens. Moral & Civique",room:"C105",teacher:"",cat:"other"},
+    {time:"10:05–11:00",subject:"Français",room:"C105",teacher:"",cat:"fr"},
+    {time:"11:00–11:55",subject:"EHC",room:"—",teacher:"",cat:"other"},
+    {time:"13:00–14:50",subject:"LLC Angl. Monde Cont.",room:"C201",teacher:"Quantin M.",cat:"lang"},
+    {time:"15:05–16:00",subject:"Mathématiques",room:"C104",teacher:"",cat:"math"},
+  ],
+  Vendredi:[
+    {time:"08:00–09:50",subject:"Physique-Chimie",room:"Labo Lavoisier",teacher:"Ramirez N.",cat:"sci"},
+    {time:"10:05–11:55",subject:"LLC Angl. Monde Cont.",room:"C201",teacher:"Quantin M.",cat:"lang"},
+    {time:"13:25–14:50",subject:"Anglais LV1",room:"C104",teacher:"",cat:"lang"},
+    {time:"GYM",subject:"Salle de sport",room:"",teacher:"",cat:"gym"},
+  ],
+  Samedi:[
+    {time:"GYM",subject:"Salle de sport",room:"",teacher:"",cat:"gym"},
+    {time:"RÉVISION",subject:"Révision libre",room:"",teacher:"",cat:"study"},
+  ],
+  Dimanche:[
+    {time:"GYM?",subject:"Si motivé",room:"",teacher:"",cat:"gym"},
+    {time:"REPOS",subject:"Récupération",room:"",teacher:"",cat:"other"},
+  ],
+};
+
+const CAT = {
+  math:     {bg:"#1A2744",border:"#4F8EF7",text:"#93C5FD"},
+  fr:       {bg:"#12312A",border:"#34C98A",text:"#6EE7B7"},
+  sci:      {bg:"#1C1F3B",border:"#818CF8",text:"#A5B4FC"},
+  hist:     {bg:"#2A2010",border:"#E8A03A",text:"#FCD34D"},
+  lang:     {bg:"#1A1F2E",border:"#64748B",text:"#94A3B8"},
+  sport:    {bg:"#1A2820",border:"#22C55E",text:"#86EFAC"},
+  gym:      {bg:"#1A1A2E",border:"#475569",text:"#64748B"},
+  other:    {bg:"#1A1A1A",border:"#334155",text:"#64748B"},
+  study:    {bg:"#1A2744",border:"#4F8EF7",text:"#93C5FD"},
+  cancelled:{bg:"#1A1A1A",border:"#3F1515",text:"#64748B"},
+};
+
+let tasks = JSON.parse(localStorage.getItem('tasks') || 'null') || [
+  {id:1,subject:"Mathématiques",task:"Réviser les fonctions dérivées",done:false,priority:"high"},
+  {id:2,subject:"Mathématiques",task:"Exercices probabilités",done:false,priority:"high"},
+  {id:3,subject:"Mathématiques",task:"Suites arithmétiques & géométriques",done:false,priority:"medium"},
+  {id:4,subject:"Mathématiques",task:"Annales maths (2023–2025)",done:false,priority:"high"},
+  {id:5,subject:"Français",task:"Méthodologie dissertation",done:false,priority:"high"},
+  {id:6,subject:"Français",task:"Textes oraux 1–4",done:false,priority:"medium"},
+  {id:7,subject:"Français",task:"Textes oraux 5–8",done:false,priority:"medium"},
+  {id:8,subject:"Français",task:"Textes oraux 9–12",done:false,priority:"low"},
+];
+
+let sessions = JSON.parse(localStorage.getItem('sessions') || 'null') || [
+  {id:1,label:"Lun. soir — Maths",subject:"Mathématiques",planned:"2h",done:false},
+  {id:2,label:"Mar. soir — Français écrit",subject:"Français",planned:"1h30",done:false},
+  {id:3,label:"Mer. soir — Maths",subject:"Mathématiques",planned:"2h",done:false},
+  {id:4,label:"Jeu. soir — Français écrit",subject:"Français",planned:"2h",done:false},
+  {id:5,label:"Ven. soir — Textes oral",subject:"Français",planned:"1h30",done:false},
+  {id:6,label:"Sam. matin — Maths intensif",subject:"Mathématiques",planned:"3h",done:false},
+  {id:7,label:"Dim. — Révision Français",subject:"Français",planned:"2h",done:false},
+];
+
+function save() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  localStorage.setItem('sessions', JSON.stringify(sessions));
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+
+const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const DAYMAP = [6,0,1,2,3,4,5];
+function todayName() { return DAYS[DAYMAP[new Date().getDay()]]; }
+
+function pct(a,b){ return b ? Math.round((a/b)*100) : 0; }
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function getCD(d) {
+  const diff = d - new Date();
+  if (diff <= 0) return {days:0,hours:0,minutes:0,seconds:0,passed:true};
+  return {
+    days:Math.floor(diff/86400000),
+    hours:Math.floor((diff%86400000)/3600000),
+    minutes:Math.floor((diff%3600000)/60000),
+    seconds:Math.floor((diff%60000)/1000),
+    passed:false,
+  };
+}
+
+// ── CLOCK ─────────────────────────────────────────────────────────────────────
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('datestr').textContent =
+    now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────────
+
+function cdHTML(exam) {
+  return `
+  <div class="exam-card" style="background:#0D1520;border:1px solid ${exam.accent}25;border-left:3px solid ${exam.accent}">
+    <div class="exam-inner">
+      <div>
+        <div style="font-size:10px;color:${exam.accent};text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:4px">${exam.type}</div>
+        <div style="font-size:clamp(15px,2.5vw,18px);font-weight:700;color:#F1F5F9;font-family:'Fraunces',serif">${exam.subject}</div>
+        <div style="font-size:12px;color:#475569;margin-top:3px">${exam.date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} · 08h00</div>
+        <div style="font-size:11px;color:#334155;margin-top:2px">${exam.duration}</div>
+        <div style="font-size:11px;color:#334155">${exam.location}</div>
+        ${exam.note ? `<div style="font-size:11px;color:${exam.accent};margin-top:4px;font-style:italic">↳ ${exam.note}</div>` : ''}
+      </div>
+      <div class="cd-box" id="cd-${exam.id}">
+        <div class="cd-unit"><div class="cd-num" id="cd-d-${exam.id}">--</div><div class="cd-lbl">j</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cd-h-${exam.id}">--</div><div class="cd-lbl">h</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cd-m-${exam.id}">--</div><div class="cd-lbl">m</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cd-s-${exam.id}">--</div><div class="cd-lbl">s</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function updateCountdowns() {
+  EXAMS.forEach(exam => {
+    const cd = getCD(exam.date);
+    const el = document.getElementById(`cd-${exam.id}`);
+    if (!el) return;
+    if (cd.passed) {
+      el.innerHTML = `<span style="font-size:12px;color:#34C98A">✓ Passée</span>`;
+    } else {
+      document.getElementById(`cd-d-${exam.id}`).textContent = pad(cd.days);
+      document.getElementById(`cd-h-${exam.id}`).textContent = pad(cd.hours);
+      document.getElementById(`cd-m-${exam.id}`).textContent = pad(cd.minutes);
+      document.getElementById(`cd-s-${exam.id}`).textContent = pad(cd.seconds);
+    }
+  });
+}
+setInterval(updateCountdowns, 1000);
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+
+let currentTab = 'overview';
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    document.getElementById('panel-'+currentTab).classList.add('active');
+    renderTab(currentTab);
+  });
+});
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+
+function renderStats() {
+  const done = tasks.filter(t=>t.done).length;
+  const total = tasks.length;
+  const doneS = sessions.filter(s=>s.done).length;
+  const totalS = sessions.length;
+  const mathT = tasks.filter(t=>t.subject==="Mathématiques");
+  const frT   = tasks.filter(t=>t.subject==="Français");
+  const mDone = mathT.filter(t=>t.done).length;
+  const fDone = frT.filter(t=>t.done).length;
+
+  document.getElementById('s-tasks').innerHTML    = `${done}<span style="font-size:13px;color:#334155">/${total}</span>`;
+  document.getElementById('s-sessions').innerHTML = `${doneS}<span style="font-size:13px;color:#334155">/${totalS}</span>`;
+  document.getElementById('s-math').innerHTML     = `${mDone}<span style="font-size:13px;color:#334155">/${mathT.length}</span>`;
+  document.getElementById('s-fr').innerHTML       = `${fDone}<span style="font-size:13px;color:#334155">/${frT.length}</span>`;
+  document.getElementById('pb-tasks').style.width    = pct(done,total)+'%';
+  document.getElementById('pb-sessions').style.width = pct(doneS,totalS)+'%';
+  document.getElementById('pb-math').style.width     = pct(mDone,mathT.length)+'%';
+  document.getElementById('pb-fr').style.width       = pct(fDone,frT.length)+'%';
+}
+
+function renderOverview() {
+  renderStats();
+
+  // Today
+  const today = todayName();
+  document.getElementById('today-label').textContent = 'Aujourd\'hui · ' + today;
+  const todaySched = TIMETABLE[today] || [];
+  document.getElementById('today-schedule').innerHTML = todaySched.length
+    ? todaySched.map(item => {
+        const s = CAT[item.cat] || CAT.other;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1A2233">
+          <div style="width:3px;height:32px;background:${s.border};border-radius:2px;flex-shrink:0"></div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;color:#E2E8F0;${item.cancelled?'text-decoration:line-through;opacity:.4':''}">${item.subject}${item.cancelled?' <span style="font-size:10px;color:#EF4444;font-weight:700">ANNULÉ</span>':''}</div>
+            <div style="font-size:11px;color:#334155">${item.time}${item.room?' · '+item.room:''}</div>
+          </div>
+        </div>`;
+      }).join('')
+    : `<div style="font-size:13px;color:#1E3A5F">Pas de cours aujourd'hui.</div>`;
+
+  // Urgent
+  const urgent = tasks.filter(t=>!t.done && t.priority==='high').slice(0,6);
+  document.getElementById('urgent-tasks').innerHTML = urgent.length
+    ? urgent.map(t => `
+        <div class="task-row" onclick="quickToggle(${t.id})">
+          <div class="checkbox" style="border:1px solid #EF4444"></div>
+          <div>
+            <div style="font-size:13px;color:#E2E8F0">${t.task}</div>
+            <div style="font-size:10px;color:#334155">${t.subject}</div>
+          </div>
+        </div>`).join('')
+    : `<div style="font-size:13px;color:#1E3A5F">Aucune urgence.</div>`;
+
+  // Next exam
+  const next = EXAMS.find(e => e.date > new Date()) || EXAMS[0];
+  document.getElementById('next-exam').innerHTML = cdHTML(next);
+  updateCountdowns();
+}
+
+function renderTimetable() {
+  const today = todayName();
+  // Build day buttons
+  const btnWrap = document.getElementById('day-btns');
+  if (!btnWrap.dataset.built) {
+    btnWrap.innerHTML = DAYS.map(d =>
+      `<button class="day-btn${d===today?' active':''}" onclick="selectDay('${d}',this)">${d.slice(0,3)}${d===today?' ·':''}</button>`
+    ).join('');
+    btnWrap.dataset.built = '1';
+    btnWrap.dataset.current = today;
+  }
+  renderDaySchedule(btnWrap.dataset.current || today);
+}
+
+function selectDay(day, btn) {
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('day-btns').dataset.current = day;
+  renderDaySchedule(day);
+}
+
+function renderDaySchedule(day) {
+  const today = todayName();
+  document.getElementById('tt-day-label').textContent = day + (day===today ? ' — Aujourd\'hui' : '');
+  const items = TIMETABLE[day] || [];
+  document.getElementById('tt-content').innerHTML = items.length
+    ? items.map(item => {
+        const s = CAT[item.cat] || CAT.other;
+        return `<div class="tt-card" style="background:${s.bg};border:1px solid ${s.border}30;border-left:3px solid ${s.border};opacity:${item.cancelled?.35:1}">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <div>
+              <div style="font-size:14px;font-weight:600;color:${item.cancelled?'#475569':'#E2E8F0'};${item.cancelled?'text-decoration:line-through':''}">
+                ${item.subject}${item.cancelled?' <span style="margin-left:8px;font-size:10px;color:#EF4444;font-weight:700">ANNULÉ</span>':''}
+              </div>
+              ${(item.room||item.teacher)?`<div style="font-size:11px;color:#475569;margin-top:3px">${item.room}${item.teacher?' · '+item.teacher:''}</div>`:''}
+            </div>
+            <div style="font-size:12px;font-family:'DM Mono',monospace;color:${s.text};background:${s.bg};border:1px solid ${s.border}40;padding:4px 10px;border-radius:5px;flex-shrink:0">${item.time}</div>
+          </div>
+        </div>`;
+      }).join('')
+    : `<div style="font-size:14px;color:#1E293B;font-style:italic">Pas de cours ce jour.</div>`;
+}
+
+function renderTasks() {
+  const pLabel = {high:'URGENT',medium:'NORMAL',low:'FAIBLE'};
+  const pColor = {high:'#EF4444',medium:'#E8A03A',low:'#475569'};
+  let html = '';
+  ['Mathématiques','Français'].forEach(subj => {
+    const color = subj==='Mathématiques'?'#4F8EF7':'#34C98A';
+    const bg    = subj==='Mathématiques'?'#1A2744':'#12312A';
+    const st = tasks.filter(t=>t.subject===subj);
+    const doneC = st.filter(t=>t.done).length;
+    html += `
+      <div style="margin-bottom:28px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:8px;height:8px;border-radius:50%;background:${color}"></div>
+            <span style="font-size:15px;font-weight:700;color:#F1F5F9;font-family:'Fraunces',serif">${subj}</span>
+          </div>
+          <span style="font-size:12px;color:#334155;font-family:'DM Mono',monospace">${doneC}/${st.length}</span>
+        </div>
+        <div class="prog-bar-wrap"><div class="prog-bar" style="background:${color};width:${pct(doneC,st.length)}%"></div></div>
+        <div style="margin-top:10px">
+          ${st.map(t => `
+            <div class="task-row" onclick="toggleTask(${t.id})" style="opacity:${t.done?.4:1}">
+              <div class="checkbox" style="${t.done?`background:${color};border:none`:`border:1px solid ${color}`}">
+                ${t.done?`<span style="font-size:10px;color:#060B14;font-weight:700">✓</span>`:''}
+              </div>
+              <span style="flex:1;font-size:13px;color:#CBD5E1;${t.done?'text-decoration:line-through':''}">${t.task}</span>
+              <span style="font-size:9px;color:${pColor[t.priority]};text-transform:uppercase;letter-spacing:.1em;flex-shrink:0">${pLabel[t.priority]}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  });
+  document.getElementById('tasks-list').innerHTML = html;
+}
+
+function renderSessions() {
+  const doneS = sessions.filter(s=>s.done).length;
+  const total = sessions.length;
+  document.getElementById('sess-count').innerHTML = `${doneS}<span style="font-size:16px;color:#334155">/${total}</span>`;
+  document.getElementById('pb-sessions-big').style.width = pct(doneS,total)+'%';
+  document.getElementById('sess-pct').textContent = pct(doneS,total)+'% complètes';
+
+  document.getElementById('sessions-list').innerHTML = sessions.map(s => {
+    const color = s.subject==='Mathématiques'?'#4F8EF7':'#34C98A';
+    const bg    = s.subject==='Mathématiques'?'#1A2744':'#12312A';
+    return `
+      <div class="session-row" onclick="toggleSession(${s.id})" style="background:${s.done?'#08101C':'#0D1520'};opacity:${s.done?.45:1}">
+        <div class="session-check" style="${s.done?`background:${color};border:none`:`border:1px solid ${color}`}">
+          ${s.done?`<span style="font-size:11px;color:#060B14;font-weight:700">✓</span>`:''}
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:#E2E8F0;${s.done?'text-decoration:line-through':''}">${s.label}</div>
+          <div style="font-size:11px;color:#334155;margin-top:2px">${s.subject}</div>
+        </div>
+        <div style="font-size:12px;font-family:'DM Mono',monospace;color:${color};background:${bg};padding:3px 10px;border-radius:5px;flex-shrink:0">${s.planned}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderExams() {
+  document.getElementById('exams-list').innerHTML = EXAMS.map(e => cdHTML(e)).join('');
+  updateCountdowns();
+}
+
+function renderTab(t) {
+  if (t==='overview')  renderOverview();
+  if (t==='timetable') renderTimetable();
+  if (t==='tasks')     renderTasks();
+  if (t==='sessions')  renderSessions();
+  if (t==='exams')     renderExams();
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────────
+
+function toggleTask(id) {
+  tasks = tasks.map(t => t.id===id ? {...t,done:!t.done} : t);
+  save(); renderTasks(); renderStats();
+  if (currentTab==='overview') renderOverview();
+}
+
+function quickToggle(id) {
+  tasks = tasks.map(t => t.id===id ? {...t,done:!t.done} : t);
+  save(); renderOverview();
+}
+
+function toggleSession(id) {
+  sessions = sessions.map(s => s.id===id ? {...s,done:!s.done} : s);
+  save(); renderSessions(); renderStats();
+}
+
+function addTask() {
+  const val = document.getElementById('task-input').value.trim();
+  const subj = document.getElementById('task-subj').value;
+  if (!val) return;
+  tasks.push({id:Date.now(),subject:subj,task:val,done:false,priority:'medium'});
+  document.getElementById('task-input').value = '';
+  save(); renderTasks(); renderStats();
+}
+
+document.getElementById('task-input').addEventListener('keydown', e => {
+  if (e.key==='Enter') addTask();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderOverview();
+setInterval(updateCountdowns, 1000);
+</script>
+</body>
+</html>
